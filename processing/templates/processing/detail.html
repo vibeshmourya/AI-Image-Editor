@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Process Image - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel">
+        <h1 class="h4">{{ upload.original_filename }}</h1>
+        <img class="preview-image" src="{{ upload.image.url }}" alt="{{ upload.original_filename }}">
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel mb-3">
+        <h2 class="h5">Sketch generator</h2>
+        <form method="post" action="{% url 'processing:sketch' upload.pk %}">
+          {% csrf_token %}
+          <div class="btn-group w-100 mb-3" role="group">
+            <input class="btn-check" type="radio" name="mode" id="pencil" value="pencil" checked>
+            <label class="btn btn-outline-primary" for="pencil">Pencil</label>
+            <input class="btn-check" type="radio" name="mode" id="color" value="color">
+            <label class="btn btn-outline-primary" for="color">Color</label>
+            <input class="btn-check" type="radio" name="mode" id="cartoon" value="cartoon">
+            <label class="btn btn-outline-primary" for="cartoon">Cartoon</label>
+          </div>
+          <button class="btn btn-primary" type="submit">Generate sketch</button>
+        </form>
+      </div>
+      <div class="panel mb-3">
+        <h2 class="h5">Background removal</h2>
+        <form method="post" action="{% url 'processing:background_removal' upload.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-primary" type="submit">Remove background</button>
+        </form>
+      </div>
+      <div class="panel mb-3">
+        <h2 class="h5">Background blur</h2>
+        <form method="post" action="{% url 'processing:background_blur' upload.pk %}">
+          {% csrf_token %}
+          <label class="form-label" for="{{ blur_form.blur_intensity.id_for_label }}">Blur intensity</label>
+          {{ blur_form.blur_intensity }}
+          <div class="d-flex justify-content-between small text-secondary mb-3">
+            <span>Soft</span>
+            <span>Strong</span>
+          </div>
+          <button class="btn btn-outline-primary" type="submit">Preview blur</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2 class="h5">Image enhancement</h2>
+        <form method="post" action="{% url 'processing:enhancement' upload.pk %}">
+          {% csrf_token %}
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+              <label class="form-label" for="{{ enhancement_form.brightness.id_for_label }}">Brightness</label>
+              {{ enhancement_form.brightness }}
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label" for="{{ enhancement_form.contrast.id_for_label }}">Contrast</label>
+              {{ enhancement_form.contrast }}
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label" for="{{ enhancement_form.sharpness.id_for_label }}">Sharpness</label>
+              {{ enhancement_form.sharpness }}
+            </div>
+          </div>
+          <button class="btn btn-outline-primary" type="submit">Preview enhancement</button>
+        </form>
+      </div>
+      <div class="panel mt-3">
+        <h2 class="h5">Face swap</h2>
+        <form method="post" action="{% url 'processing:face_swap' upload.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="form-label" for="{{ face_swap_form.source_image.id_for_label }}">Source face image</label>
+          {{ face_swap_form.source_image }}
+          <button class="btn btn-outline-primary mt-3" type="submit">Queue face swap</button>
+        </form>
+      </div>
+      <div class="panel mt-3">
+        <h2 class="h5">Text removal</h2>
+        <form method="post" action="{% url 'processing:text_removal' upload.pk %}">
+          {% csrf_token %}
+          <label class="form-label" for="{{ text_removal_form.confidence_threshold.id_for_label }}">Detection confidence</label>
+          {{ text_removal_form.confidence_threshold }}
+          <button class="btn btn-outline-primary mt-3" type="submit">Queue text removal</button>
+        </form>
+      </div>
+      <div class="panel mt-3">
+        <h2 class="h5">Object removal</h2>
+        <form method="post" action="{% url 'processing:object_removal' upload.pk %}" id="objectRemovalForm">
+          {% csrf_token %}
+          <div class="object-selector" id="objectSelector">
+            <img src="{{ upload.image.url }}" alt="{{ upload.original_filename }}">
+            <div class="selection-box" id="selectionBox"></div>
+          </div>
+          {{ object_removal_form.x }}
+          {{ object_removal_form.y }}
+          {{ object_removal_form.width }}
+          {{ object_removal_form.height }}
+          <button class="btn btn-outline-primary mt-3" type="submit">Queue object removal</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h4 mt-5">Task status</h2>
+  <div class="list-group mb-4">
+    {% for task in tasks %}
+      <a class="list-group-item list-group-item-action" href="{% url 'processing:task_detail' task.pk %}">
+        <div class="d-flex justify-content-between gap-3">
+          <span>{{ task.tool }}</span>
+          <span class="badge text-bg-secondary">{{ task.get_status_display }}</span>
+        </div>
+        <div class="progress mt-2" role="progressbar" aria-label="Task progress">
+          <div class="progress-bar" style="width: {{ task.progress }}%">{{ task.progress }}%</div>
+        </div>
+        {% if task.message %}<div class="small text-secondary mt-2">{{ task.message }}</div>{% endif %}
+      </a>
+    {% empty %}
+      <div class="text-secondary">No queued tasks for this upload.</div>
+    {% endfor %}
+  </div>
+
+  <h2 class="h4 mt-5">Outputs</h2>
+  <div class="row g-3">
+    {% for item in processed_images %}
+      <div class="col-md-4">
+        <div class="image-tile">
+          <img src="{{ item.image.url }}" alt="{{ item.get_tool_display }}">
+          <div class="p-3">
+            <div class="fw-semibold">{{ item.get_tool_display }}</div>
+            <a class="me-2" href="{% url 'processing:preview' item.pk %}">Preview</a>
+            <a href="{% url 'processing:download' item.pk %}">Download</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-secondary">Run a tool to create a preview output.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

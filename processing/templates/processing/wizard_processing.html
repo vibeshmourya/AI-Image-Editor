@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Processing - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="processing-stage premium-processing-stage" data-task-status-url="{% if task %}{% url 'processing:api_task_status' task.pk %}{% endif %}" data-result-url="{% url 'processing:wizard_result' %}">
+      <div class="processing-visual">
+        <div class="loader-ring"></div>
+        <div class="loader-glow"></div>
+      </div>
+      <p class="eyebrow">Processing</p>
+      <h1>{{ tool.name }}</h1>
+      <strong class="visually-hidden" id="taskStatus">{% if task %}{{ task.get_status_display }}{% else %}Running{% endif %}</strong>
+      <p class="text-secondary" id="taskMessage">{% if task %}{{ task.message }}{% else %}Preparing image...{% endif %}</p>
+      <div class="progress studio-progress" role="progressbar" aria-label="Task progress">
+        <div class="progress-bar" id="taskProgressBar" style="width: {% if task %}{{ task.progress }}{% else %}20{% endif %}%">
+          <span id="taskProgressLabel">{% if task %}{{ task.progress }}{% else %}20{% endif %}%</span>
+        </div>
+      </div>
+      <div class="processing-messages">
+        <span><i class="bi bi-check2-circle"></i> Preparing image...</span>
+        <span><i class="bi bi-stars"></i> Enhancing details...</span>
+        <span><i class="bi bi-brush"></i> Restoring quality...</span>
+        <span><i class="bi bi-box-arrow-down"></i> Finalizing results...</span>
+      </div>
+      {% if task %}
+        <form method="post" action="{% url 'processing:cancel_task' task.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-danger" type="submit">Cancel task</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

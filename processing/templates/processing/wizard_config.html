@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Configure Tool - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero">
+      <div>
+        <p class="eyebrow">{{ tool.name }}</p>
+        <h1>Fine-tune your result.</h1>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'processing:wizard_tool' %}">Back</a>
+    </section>
+
+    <div class="wizard-grid">
+      <div class="panel">
+        <img class="preview-image" src="{{ upload.image.url }}" alt="{{ upload.original_filename }}" loading="lazy">
+      </div>
+      <form method="post" enctype="multipart/form-data" class="config-card">
+        {% csrf_token %}
+        {% if tool.key == "background_blur" %}
+          <label class="form-label" for="id_blur_intensity">Blur intensity</label>
+          <input class="form-range" id="id_blur_intensity" name="blur_intensity" min="5" max="75" step="2" value="25" type="range">
+        {% elif tool.key == "face_swap" %}
+          <label class="form-label" for="id_source_image">Source face image</label>
+          <input class="form-control" id="id_source_image" name="source_image" accept="image/*" required type="file">
+        {% elif tool.key == "text_removal" %}
+          <label class="form-label" for="id_confidence_threshold">Detection confidence</label>
+          <input class="form-control" id="id_confidence_threshold" name="confidence_threshold" min="0.1" max="0.9" step="0.1" value="0.4" type="number">
+        {% elif tool.key == "object_removal" %}
+          <div class="object-selector" id="objectSelector">
+            <img src="{{ upload.image.url }}" alt="{{ upload.original_filename }}">
+            <div class="selection-box" id="selectionBox"></div>
+          </div>
+          <input id="id_x" name="x" value="0" type="hidden">
+          <input id="id_y" name="y" value="0" type="hidden">
+          <input id="id_width" name="width" value="100" type="hidden">
+          <input id="id_height" name="height" value="100" type="hidden">
+        {% elif "super_resolution" in tool.key %}
+          <div class="setting-summary"><i class="bi bi-aspect-ratio"></i> {{ tool.name }} is ready to upscale your image.</div>
+        {% else %}
+          <label class="form-label" for="id_strength">Enhancement strength</label>
+          <input class="form-range" id="id_strength" name="strength" min="0.5" max="2" step="0.1" value="1.2" type="range">
+        {% endif %}
+        <button class="btn btn-primary btn-lg w-100 mt-4" id="processButton" type="submit">
+          <i class="bi bi-lightning-charge"></i> Process Image
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Preview - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h1 class="h4 mb-1">{{ processed.get_tool_display }} Preview</h1>
+      <div class="text-secondary">{{ processed.uploaded_image.original_filename }}</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'processing:detail' processed.uploaded_image.pk %}">Back</a>
+  </div>
+
+  <div class="compare-grid">
+    <div class="panel">
+      <h2 class="h6">Original</h2>
+      <img class="preview-image" src="{{ processed.uploaded_image.image.url }}" alt="Original image">
+    </div>
+    <div class="panel">
+      <h2 class="h6">Preview</h2>
+      <img class="preview-image" src="{{ processed.image.url }}" alt="Processed preview">
+      <a class="btn btn-primary mt-3" href="{% url 'processing:download' processed.pk %}">Download PNG</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

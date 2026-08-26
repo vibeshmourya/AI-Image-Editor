@@ -1,0 +1,113 @@
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+.env.local
+!.env.example
+
+# ==========================================
+# Python & Bytecode
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==========================================
+# Django Specific
+# ==========================================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+staticfiles/
+
+# Media Uploads & Outputs (Keep folder structure via .gitkeep)
+media/*
+!media/.gitkeep
+media/uploads/*
+!media/uploads/.gitkeep
+media/processed/*
+!media/processed/.gitkeep
+media/profiles/*
+!media/profiles/.gitkeep
+
+# ==========================================
+# Celery & Task Queues
+# ==========================================
+celerybeat-schedule
+celerybeat.pid
+
+# ==========================================
+# AI / ML Model Weights & Checkpoints (Download via docs/scripts)
+# ==========================================
+*.onnx
+*.pth
+*.pt
+*.bin
+*.ckpt
+*.safetensors
+.cache/
+~/.u2net/
+
+# ==========================================
+# Testing & Code Quality
+# ==========================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# ==========================================
+# IDEs & Text Editors
+# ==========================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ==========================================
+# Operating System Artifacts
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-4">
+      <div class="panel studio-launch mb-3">
+        <p class="eyebrow">Guided Studio</p>
+        <h1 class="h4">Create your next edit step by step.</h1>
+        <p class="text-secondary">Upload, choose a category, configure a tool, and compare the result.</p>
+        <a class="btn btn-primary w-100" href="{% url 'processing:wizard_upload' %}">
+          <i class="bi bi-magic"></i> Open AI Studio
+        </a>
+      </div>
+      <div class="panel">
+        <h2 class="h5 mb-3">Classic upload</h2>
+        <form method="post" action="{% url 'processing:upload' %}" enctype="multipart/form-data" class="upload-zone">
+          {% csrf_token %}
+          {{ upload_form.image }}
+          <p class="small text-secondary mb-0 mt-3">JPG, JPEG, PNG, or WEBP up to 8 MB.</p>
+          <button class="btn btn-primary w-100 mt-3" type="submit">Upload</button>
+        </form>
+      </div>
+      <div class="panel mt-3">
+        <h2 class="h6">Available tools</h2>
+        <div class="tool-list">
+          <span>Sketch</span>
+          <span>Background removal</span>
+          <span>Background blur</span>
+          <span>Enhancement</span>
+          <span>Face swap</span>
+          <span>Text removal</span>
+          <span>Object removal</span>
+        </div>
+      </div>
+    </aside>
+    <section class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-3 flex-wrap">
+        <h2 class="h4 mb-0">Recent work</h2>
+        <form class="dashboard-filters" method="get">
+          <select class="form-select form-select-sm" name="operation" aria-label="Filter by operation">
+            <option value="">All tools</option>
+            {% for value, label in operation_choices %}
+              <option value="{{ value }}" {% if operation_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input class="form-control form-control-sm" name="date" value="{{ date_filter }}" type="date" aria-label="Filter by date">
+          <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
+        </form>
+      </div>
+      <div class="row g-3">
+        {% for item in processed_images %}
+          <div class="col-md-6">
+            <div class="image-tile">
+              <img src="{{ item.image.url }}" alt="{{ item.operation_name|default:item.get_tool_display }}" loading="lazy">
+              <div class="p-3">
+                <div class="fw-semibold">{{ item.operation_name|default:item.get_tool_display }}</div>
+                <div class="small text-secondary">{{ item.created_at|date:"M j, Y" }}</div>
+                <a class="me-2" href="{% url 'processing:preview' item.pk %}">Preview</a>
+                <a href="{% url 'processing:download' item.pk %}">Download PNG</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-secondary">Your processed images will appear here.</p>
+        {% endfor %}
+      </div>
+      <h2 class="h5 mt-4">Task status</h2>
+      <div class="list-group">
+        {% for task in tasks %}
+          <a class="list-group-item list-group-item-action" href="{% url 'processing:task_detail' task.pk %}">
+            <div class="d-flex justify-content-between gap-3">
+              <span>{{ task.operation_name|default:task.get_tool_display }}</span>
+              <span class="badge text-bg-secondary">{{ task.get_status_display }}</span>
+            </div>
+            <div class="progress mt-2" role="progressbar" aria-label="Task progress">
+              <div class="progress-bar" style="width: {{ task.progress }}%">{{ task.progress }}%</div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="text-secondary">Queued processing tasks will appear here.</div>
+        {% endfor %}
+      </div>
+      <h2 class="h5 mt-4">Uploads</h2>
+      <div class="list-group">
+        {% for upload in uploads %}
+          <a class="list-group-item list-group-item-action" href="{% url 'processing:detail' upload.pk %}">
+            {{ upload.original_filename }}
+          </a>
+        {% empty %}
+          <div class="text-secondary">No uploads yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

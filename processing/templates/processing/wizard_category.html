@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Select Category - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero premium-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Step 2</p>
+        <h1>Choose your editing goal.</h1>
+        <p class="text-secondary">Pick a broad AI workflow or choose a hands-on editing category.</p>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'processing:wizard_upload' %}">Back</a>
+    </section>
+
+    <form method="post" class="card-grid premium-card-grid">
+      {% csrf_token %}
+      {% for category in categories %}
+        <button class="choice-card premium-choice-card" name="category" value="{{ category.key }}" type="submit">
+          <span class="choice-icon"><i class="bi bi-{{ category.icon|default:'stars' }}"></i></span>
+          <strong>{{ category.title }}</strong>
+          <span>{{ category.description }}</span>
+          <small>{% if category.mode == "automatic" %}One-click AI workflow{% else %}Manual tool selection{% endif %}</small>
+        </button>
+      {% endfor %}
+    </form>
+  </div>
+</div>
+{% endblock %}

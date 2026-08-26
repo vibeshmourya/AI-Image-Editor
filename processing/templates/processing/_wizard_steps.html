@@ -1,0 +1,8 @@
+<nav class="wizard-steps" aria-label="Editing progress">
+  {% for key, label in wizard_steps %}
+    <div class="wizard-step {% if key == active_step %}active{% endif %}">
+      <span>{{ forloop.counter }}</span>
+      <strong>{{ label }}</strong>
+    </div>
+  {% endfor %}
+</nav>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="container py-5 auth-width">
+  <h1 class="h3 mb-3">Create account</h1>
+  <form method="post" class="panel">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary w-100" type="submit">Create account</button>
+  </form>
+</div>
+{% endblock %}

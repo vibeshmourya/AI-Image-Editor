@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-band">
+  <div class="container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <h1 class="display-5 fw-bold">ImageStudio AI</h1>
+        <p class="lead text-secondary">Upload, transform, and download clean image edits from a Django-powered workspace.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if user.is_authenticated %}
+            <a class="btn btn-primary btn-lg" href="{% url 'processing:wizard_upload' %}">Open AI Studio</a>
+            <a class="btn btn-outline-secondary btn-lg" href="{% url 'dashboard:home' %}">Dashboard</a>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Start editing</a>
+            <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="before-after">
+          <div class="sample original">Original</div>
+          <div class="sample processed">Sketch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="feature-card">
+        <h2>Sketch Generator</h2>
+        <p>Create pencil, color sketch, and cartoon style outputs.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <h2>Background Removal</h2>
+        <p>Generate transparent PNG cutouts when rembg is installed.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <h2>Blur and Enhance</h2>
+        <p>Preview background blur, brightness, contrast, and sharpness edits before download.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Result - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero premium-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ processed.operation_name|default:processed.get_tool_display }}</p>
+        <h1>Your edit is ready.</h1>
+        <p class="text-secondary">{{ processed.created_at|date:"M j, Y g:i A" }}</p>
+      </div>
+      <div class="result-actions">
+        <a class="btn btn-primary btn-lg studio-cta" href="{% url 'processing:download' processed.pk %}">
+          <i class="bi bi-download"></i> Download Image
+        </a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'processing:wizard_reset' %}">Process Another</a>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:home' %}">Dashboard</a>
+      </div>
+    </section>
+
+    {% if summary %}
+      <section class="result-summary premium-summary">
+        <h2>Enhancements Applied</h2>
+        <div class="auto-operation-list">
+          {% for item in summary %}
+            <div><i class="bi bi-check-circle-fill"></i> {{ item }}</div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="comparison-slider premium-comparison" id="comparisonSlider">
+      <img src="{{ processed.uploaded_image.image.url }}" alt="Original image" loading="lazy">
+      <div class="comparison-after" id="comparisonAfter">
+        <img src="{{ processed.image.url }}" alt="Processed image" loading="lazy">
+      </div>
+      <span class="compare-label before">Before</span>
+      <span class="compare-label after">After</span>
+      <input aria-label="Before and after comparison" id="comparisonRange" min="0" max="100" value="50" type="range">
+    </div>
+    <div class="zoom-tools">
+      <button class="btn btn-outline-secondary" data-zoom="out" type="button">Zoom out</button>
+      <button class="btn btn-outline-secondary" data-zoom="in" type="button">Zoom in</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

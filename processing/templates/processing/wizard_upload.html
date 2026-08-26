@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Upload - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero premium-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">AI Photo Studio</p>
+        <h1>Transform a photo in a few guided steps.</h1>
+        <p class="text-secondary">Drop in an image and let ImageStudio AI guide you through enhancement, cleanup, background edits, and creative styles.</p>
+        <div class="hero-pills" aria-label="Editor capabilities">
+          <span><i class="bi bi-stars"></i> AI guided</span>
+          <span><i class="bi bi-sliders"></i> Adjustable</span>
+          <span><i class="bi bi-download"></i> Export ready</span>
+        </div>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard:home' %}">Dashboard</a>
+    </section>
+
+    <div class="wizard-grid upload-experience">
+      <form method="post" enctype="multipart/form-data" class="drop-card premium-drop-card" id="uploadDropzone">
+        {% csrf_token %}
+        <div class="upload-orb"><i class="bi bi-cloud-arrow-up"></i></div>
+        <h2>Drag, drop, and start editing</h2>
+        <p>Supports JPG, JPEG, PNG, and WEBP up to 8 MB.</p>
+        {{ form.image }}
+        <button class="btn btn-primary btn-lg studio-cta" type="submit">
+          <i class="bi bi-lightning-charge"></i> Upload Image
+        </button>
+        <div class="upload-hint">
+          <i class="bi bi-shield-check"></i>
+          Your edits stay private to your account.
+        </div>
+      </form>
+
+      <aside class="preview-card premium-preview-card">
+        <div class="preview-toolbar">
+          <span>Live Preview</span>
+          <i class="bi bi-image"></i>
+        </div>
+        {% if upload %}
+          <img id="uploadPreview" src="{{ upload.image.url }}" alt="{{ upload.original_filename }}" loading="lazy">
+          <div class="preview-actions">
+            <a class="btn btn-primary btn-lg studio-cta" href="{% url 'processing:wizard_category' %}">
+              Next <i class="bi bi-arrow-right"></i>
+            </a>
+            <form method="post">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger" name="remove_upload" value="1" type="submit">Remove</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="empty-preview" id="uploadPreviewShell">
+            <i class="bi bi-images"></i>
+            <span>Your large preview appears here instantly.</span>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

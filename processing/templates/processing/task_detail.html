@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Task Status - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h1 class="h4 mb-1">{{ task.tool }}</h1>
+      <div class="text-secondary">{{ task.uploaded_image.original_filename }}</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'processing:detail' task.uploaded_image.pk %}">Back</a>
+  </div>
+
+  <div class="panel" data-task-status-url="{% url 'processing:api_task_status' task.pk %}">
+    <div class="d-flex justify-content-between gap-3">
+      <strong id="taskStatus">{{ task.get_status_display }}</strong>
+      <span id="taskProgressLabel">{{ task.progress }}%</span>
+    </div>
+    <div class="progress mt-3" role="progressbar" aria-label="Task progress">
+      <div class="progress-bar" id="taskProgressBar" style="width: {{ task.progress }}%">{{ task.progress }}%</div>
+    </div>
+    <p class="text-secondary mt-3 mb-0" id="taskMessage">{{ task.message }}</p>
+    {% if task.status == "pending" or task.status == "running" %}
+      <form method="post" action="{% url 'processing:cancel_task' task.pk %}" class="mt-3">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger" type="submit">Cancel task</button>
+      </form>
+    {% endif %}
+    {% if task.processed_image %}
+      <a class="btn btn-primary mt-3" href="{% url 'processing:preview' task.processed_image.pk %}">Preview result</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

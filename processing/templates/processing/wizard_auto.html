@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Automatic Processing - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero premium-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ workflow.name }}</p>
+        <h1>Let AI choose the best improvements.</h1>
+        <p class="text-secondary">{{ workflow.description }}</p>
+        <div class="hero-pills">
+          <span><i class="bi bi-clock"></i> Est. {{ workflow.eta }}</span>
+          <span><i class="bi bi-cpu"></i> Automatic analysis</span>
+        </div>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'processing:wizard_category' %}">Back</a>
+    </section>
+
+    <div class="auto-workflow-panel premium-auto-panel">
+      <div class="auto-workflow-copy">
+        <span class="ai-core"><i class="bi bi-cpu"></i></span>
+        <h2>Our AI will analyze your image automatically.</h2>
+        <p>It checks visual quality signals and applies the most suitable available enhancements without asking you to pick individual tools.</p>
+      </div>
+      <div class="auto-operation-list">
+        <h3>Enhancements that may be applied</h3>
+        {% for operation in workflow.possible_operations %}
+          <div><i class="bi bi-check-circle-fill"></i> {{ operation }}</div>
+        {% endfor %}
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary btn-lg w-100 studio-cta" id="processButton" type="submit">
+          <i class="bi bi-lightning-charge"></i> Process Automatically
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

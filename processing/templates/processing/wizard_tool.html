@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Select Tool - ImageStudio AI{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <div class="container py-4 premium-studio">
+    {% include "processing/_wizard_steps.html" %}
+    <section class="studio-hero premium-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ category.title }}</p>
+        <h1>Select the exact AI tool.</h1>
+        <p class="text-secondary">Each option keeps your original image intact and creates a downloadable result.</p>
+      </div>
+      <a class="btn btn-outline-secondary" href="{% url 'processing:wizard_category' %}">Back</a>
+    </section>
+
+    <form method="post" class="card-grid tool-card-grid premium-card-grid">
+      {% csrf_token %}
+      {% for tool in tools %}
+        <button class="choice-card tool-choice premium-choice-card" name="tool" value="{{ tool.key }}" type="submit">
+          <span class="choice-icon"><i class="bi bi-magic"></i></span>
+          <strong>{{ tool.name }}</strong>
+          <span>{{ tool.description }}</span>
+          <small><i class="bi bi-clock"></i> Est. {{ tool.eta }}</small>
+        </button>
+      {% endfor %}
+    </form>
+  </div>
+</div>
+{% endblock %}
